@@ -1,0 +1,119 @@
+Learning AWS infrastructure with real Terraform is expensive in a way tutorials rarely mention: NAT gateways, idle EC2 instances and forgotten load balancers all bill you whether you learned anything or not.
+
+**LocalStack** removes that friction. It emulates a large slice of the AWS API on your laptop, so you can run `terraform plan` and `terraform apply` against realistic endpoints for free. That is the approach behind the Terraform module collection in my [terraform-aws-localstack](https://github.com/VeilInsipred/terraform-aws-localstack) project.
+
+## What the project builds
+
+The root environment wires together five small modules:
+
+- **network** — VPC, public subnets, internet gateway, route tables and a security group
+- **compute** — an EC2 instance with user data, launched inside the VPC
+- **storage** — an S3 bucket with versioning, server-side encryption and a public access block
+- **iam** — an instance role and a least-privilege policy for S3 and CloudWatch
+- **monitoring** — a CloudWatch log group and an alarm
+
+Each module has its own variables and outputs; the root module passes outputs between them, so the pieces compose the same way they would in production.
+
+## Pointing Terraform at LocalStack
+
+The key is the AWS provider block. LocalStack accepts dummy credentials and serves every service from one endpoint.
+
+```hcl
+provider "aws" {
+  region                      = var.aws_region
+  access_key                  = "test"
+  secret_key                  = "test"
+  skip_credentials_validation = true
+  skip_requesting_account_id  = true
+  skip_metadata_api_check     = true
+  skip_region_validation      = true
+  s3_use_path_style           = true
+
+  endpoints {
+    ec2        = var.localstack_endpoint
+    s3         = var.localstack_endpoint
+    iam        = var.localstack_endpoint
+    sts        = var.localstack_endpoint
+    cloudwatch = var.localstack_endpoint
+    logs       = var.localstack_endpoint
+  }
+}
+```
+
+The `s3_use_path_style` flag matters: LocalStack serves bucket requests by path, not by virtual-hosted subdomains. The dummy static credentials and skip flags stop the provider from trying to reach real AWS metadata services.
+
+## Running LocalStack
+
+A tiny Compose file is enough:
+
+```yaml
+services:
+  localstack:
+    image: localstack/localstack:4
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3,ec2,iam,logs,cloudwatch,sts
+      - DEBUG=0
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+```
+
+LocalStack's community edition covers these services without an account. Bring it up, wait for `http://localhost:4566/_localstack/health` to report the services as available, then run Terraform as usual:
+
+```bash
+make up          # start LocalStack
+make init        # terraform init
+make plan        # show the change set
+make apply       # create the resources
+make outputs     # print bucket name, instance id, role arn
+make destroy     # clean up
+```
+
+## Making CI do the same thing
+
+Validating syntax is table stakes. The real confidence comes from applying the configuration against LocalStack on every push. The GitHub Actions workflow runs a `localstack` service container alongside Terraform, then executes the full lifecycle.
+
+```yaml
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    services:
+      localstack:
+        image: localstack/localstack:4
+        ports:
+          - 4566:4566
+        env:
+          SERVICES: s3,ec2,iam,logs,cloudwatch,sts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+      - run: terraform fmt -check -recursive -diff
+      - run: terraform init -backend=false
+      - run: terraform validate
+      - uses: terraform-linters/setup-tflint@v4
+      - run: tflint --recursive
+      - name: Wait for LocalStack
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:4566/_localstack/health && break
+            sleep 2
+          done
+      - run: terraform plan -input=false -out=tfplan
+      - run: terraform apply -auto-approve -input=false tfplan
+      - run: terraform output
+      - run: terraform destroy -auto-approve -input=false
+```
+
+That last `destroy` step keeps the job honest: if the configuration cannot be torn down cleanly, you find out in CI rather than months later.
+
+## Gotchas worth knowing
+
+- **Wait for LocalStack readiness.** The container is up before the services are. Poll the health endpoint before running `apply`.
+- **Not every AWS feature is supported.** Check LocalStack's coverage before reaching for a niche resource in a local lab.
+- **Keep state out of git.** A local backend is fine for the lab; for real AWS, use an S3 backend with locking.
+- **LocalStack is a learning and testing tool, not a production emulator.** Treat it as a fast feedback loop that complements, not replaces, testing in a real account.
+
+The full modules, Makefile and workflow are available in the [terraform-aws-localstack repository](https://github.com/VeilInsipred/terraform-aws-localstack).

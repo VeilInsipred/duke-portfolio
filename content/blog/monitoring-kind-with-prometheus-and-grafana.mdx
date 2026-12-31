@@ -1,0 +1,122 @@
+Installing Prometheus is the easy part. Knowing what to measure, what to alert on and how to keep your dashboards in version control is where observability actually happens.
+
+My [k8s-observability-lab](https://github.com/VeilInsipred/k8s-observability-lab) project packages all three into a reproducible kind cluster: one command brings up Kubernetes, a demo API, the kube-prometheus-stack (Prometheus, Grafana, Alertmanager and exporters), a provisioned dashboard and a set of alert rules.
+
+## Why kind?
+
+[kind](https://kind.sigs.k8s.io/) runs Kubernetes in Docker containers. It starts in under a minute, needs no cloud account and behaves like a real upstream cluster. That makes it perfect for a lab that anyone can clone and run.
+
+The cluster definition exposes extra ports for Grafana and Prometheus:
+
+```yaml
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: observability-lab
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 30080
+      - containerPort: 30090
+        hostPort: 30090
+```
+
+## The golden signals on Kubernetes
+
+The dashboard and alerts are built around the four golden signals:
+
+1. **Latency** — p95 request duration on the demo API
+2. **Traffic** — request rate per second
+3. **Errors** — 5xx responses as a share of total traffic
+4. **Saturation** — CPU and memory usage of the app and its pod
+
+The demo API exposes Prometheus metrics on `/metrics`, including a request counter and a histogram of request durations. A `ServiceMonitor` tells Prometheus where to scrape it:
+
+```yaml
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: demo-api
+  namespace: observability
+  labels:
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      app: demo-api
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+```
+
+That `release` label is a classic gotcha: the Prometheus operator only picks up monitors that match its own label selector.
+
+## Alerts as code
+
+Dashboards are for exploring; alerts are for waking someone up. I keep four rules in a `PrometheusRule`:
+
+```yaml
+groups:
+  - name: demo-api.rules
+    rules:
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_requests_total{status=~"5.."}[5m]))
+            /
+          sum(rate(http_requests_total[5m])) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Demo API error rate above 5%"
+
+      - alert: HighLatencyP95
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum(rate(http_request_duration_seconds_bucket[5m])) by (le)
+          ) > 0.5
+        for: 3m
+        labels:
+          severity: warning
+```
+
+The other two rules watch for containers restarting repeatedly (`PodRestartLoop`) and scrape targets that disappear (`TargetDown`). Each rule has a `for:` duration so a single slow request does not page anyone.
+
+## Dashboards that travel with the repo
+
+Clicking around in Grafana and saving a dashboard to the database means it disappears in the next environment. Instead, the dashboard JSON is stored in the repo and mounted into Grafana as a ConfigMap. Grafana's provisioning sidecar picks it up on startup, so `make up` always produces the same dashboard.
+
+The panels mirror the alerts:
+
+- Request rate (RPS)
+- Error rate percentage
+- p95 latency
+- Running pods versus desired replicas
+- CPU and memory usage
+
+Because the dashboard source lives next to the manifests, changes go through pull requests like any other code.
+
+## Bringing it up
+
+```bash
+make up          # create kind cluster + install stack + deploy demo app
+make status      # show pods, services and alert rules
+make grafana     # check Grafana is up → http://localhost:30080
+make prometheus  # check Prometheus is up → http://localhost:30090
+make down        # delete the cluster
+```
+
+The kind config maps NodePorts `30080` and `30090` to the host, so both UIs are reachable at `localhost` as soon as the stack is ready (Grafana login: `admin` / `shipgate-lab`). `make smoke` checks both UIs and confirms Prometheus is actually scraping the demo API before you start clicking around.
+
+The whole bring-up takes a few minutes the first time while Helm pulls charts and images.
+
+## Lessons learned
+
+- **Label everything consistently.** The operator finds your resources by labels; mismatches fail silently.
+- **Keep alert rules short and specific.** Four good rules beat forty noisy ones.
+- **Give alerts a `for:` window.** Transient spikes should not page anyone.
+- **Provision dashboards.** If a dashboard cannot be recreated from git, it is not really part of your infrastructure.
+
+Everything is in the [k8s-observability-lab repository](https://github.com/VeilInsipred/k8s-observability-lab) — clone it, run `make up` and start breaking things.

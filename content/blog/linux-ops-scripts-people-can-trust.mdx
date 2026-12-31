@@ -1,0 +1,81 @@
+Every operations team has a folder of shell scripts that nobody wants to touch. They were written in a hurry during an incident, they have no tests and the only documentation is a comment that says `# do not edit`.
+
+The [Linux Ops Toolkit](https://github.com/VeilInsipred/linux-ops-toolkit) is my attempt to do the opposite: small scripts for everyday chores that are strict, predictable, documented and tested.
+
+## What is in the toolkit
+
+- **`backup-rotate.sh`** — creates a compressed archive of a directory and prunes old backups outside the retention window
+- **`disk-check.sh`** — checks disk usage against warning and critical thresholds and returns meaningful exit codes
+- **`service-health.sh`** — probes a service (systemd, HTTP or process) and reports a clear status
+- **`sysreport.py`** — a standard-library-only Python host report covering CPU, memory, disk and uptime, with JSON output for automation
+
+## Habits that make shell scripts trustworthy
+
+### 1. Strict mode
+
+Every Bash script starts with:
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+IFS=$'\n\t'
+```
+
+`-e` stops on errors, `-u` catches undefined variables and `-o pipefail` makes a pipeline fail when any command in it fails. Together they turn silent misbehaviour into visible failure.
+
+### 2. Dry-run by default for anything destructive
+
+`backup-rotate.sh` supports `--dry-run`, and it prints exactly what it would archive and prune without touching anything.
+
+```bash
+./backup-rotate.sh --source /srv/app --dest /backups --keep 7 --dry-run
+
+[dry-run] would archive /srv/app -> /backups/app-2026-12-18.tar.gz
+[dry-run] would keep 7 backups, prune 3 expired
+```
+
+Being able to preview an operation changes how comfortable people are running it in production.
+
+### 3. Exit codes are the API
+
+`disk-check.sh` is meant to be called from cron or a monitoring agent, so its exit code matters:
+
+- `0` — usage below the warning threshold
+- `1` — above the warning threshold
+- `2` — above the critical threshold
+- `64` — invalid arguments
+
+That makes it composable with anything that understands Unix conventions, without parsing human-readable output.
+
+### 4. Helpful output and `--help`
+
+Each tool prints a usage summary with `--help`, and logs go to stderr while machine-readable results go to stdout. In `sysreport.py`, a `--json` flag switches the output format without changing the collection logic.
+
+## Testing shell scripts with bats
+
+Shell scripts can be tested. I use [bats-core](https://github.com/bats-core/bats-core) for the Bash tools and pytest for the Python tool. Each test gets its own temporary directory so runs never touch real data.
+
+```bash
+@test "backup-rotate creates an archive and keeps the newest backups" {
+  run "$SCRIPT" --source "$SRC" --dest "$DEST" --keep 2
+  [ "$status" -eq 0 ]
+  [ "$(count_archives)" -eq 2 ]
+}
+
+@test "disk-check exits 64 on invalid arguments" {
+  run "$SCRIPT" --threshold nope
+  [ "$status" -eq 64 ]
+}
+```
+
+Tests run locally with `make test` and in GitHub Actions on every push.
+
+## Static analysis in CI
+
+ShellCheck catches the bugs that strict mode cannot: unquoted variables, useless `cat`, unsafe `rm` patterns and portability traps. The workflow runs ShellCheck over every `.sh` file, then the bats and pytest suites. A script that fails any of them is not mergeable.
+
+## Why bother?
+
+Operational scripts are the tools people reach for at 2 a.m. during an incident. They deserve the same discipline as application code: clear interfaces, safe defaults, tests and CI. It takes maybe an extra hour per script — and saves far more than that the first time someone relies on it under pressure.
+
+Clone the [linux-ops-toolkit repository](https://github.com/VeilInsipred/linux-ops-toolkit) to try the scripts or adapt them for your own runbooks.

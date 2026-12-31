@@ -1,0 +1,61 @@
+**Celebrate Naija** ([celebrate-naija.com.ng](https://celebrate-naija.com.ng)) is the official digital home for a Nigerian Independence celebration and Guinness World Record attempt. I designed and built it end to end as a freelance project — and it taught me more about shipping real products than any tutorial.
+
+## What the platform needed to do
+
+This was not a brochure site. The event needed to:
+
+- Tell the story of the Independence Show and the Guinness World Record attempt
+- Take vendor registrations and media accreditation applications
+- Host a donor wall, gallery, live stream and shop
+- Publish blog posts and event updates
+- Keep working smoothly while traffic spiked around the campaign
+
+All of that had to feel like one cohesive brand and load fast on Nigerian mobile networks.
+
+## The stack
+
+- **Next.js 16** with the App Router, React 19 and TypeScript
+- **Tailwind CSS 4** for the design system
+- **Three.js and React Three Fiber** for the interactive 3D hero
+- **Framer Motion** for transitions
+- **Supabase** for structured event data
+
+Next.js gave us server rendering for content pages, typed routes and easy deployment, while R3F let the hero feel alive without a heavy video asset.
+
+## Building a 3D hero that still loads fast
+
+The first version mounted a large 3D scene on load. It looked great on a fast connection and was painful on a mid-range phone. The fixes were mostly about restraint:
+
+- Lazy-load the canvas with a dynamic import and no server-side rendering
+- Cap the device pixel ratio so high-DPI phones do not render four times the pixels
+- Pause the animation when the hero scrolls out of view
+- Provide a static fallback for visitors who prefer reduced motion
+
+The result is a hero that adds personality without becoming the reason the page is slow.
+
+## Designing in public — three directions
+
+Instead of presenting one design, I built three complete visual directions and let the client choose: an editorial teal look, a Mossline direction and the botanical **Canopy** redesign that shipped. Building them on the same component foundation meant the final choice was mostly theme tokens and typography — not a rewrite.
+
+That process also made the final site better: patterns that looked good in all three directions (generous spacing, strong type hierarchy, glass surfaces) stayed, and anything that only worked in one was dropped.
+
+## Forms and content that respect the event timeline
+
+An event site changes daily. Registrations open, close and reopen; content gets swapped as the show approaches. Two simple ideas kept this manageable:
+
+1. **A central site config** holds event details, links and feature flags. Turning off a registration form is a one-line change instead of editing five pages.
+2. **A shared closed-forms notice component** explains clearly when a form is paused, instead of letting visitors submit into a void.
+
+Both sound obvious, but they saved hours during the final weeks of promotion.
+
+## What I would do differently
+
+- **Start with performance budgets.** Measure the 3D scene on a real mid-range Android device from day one, not at the end.
+- **Introduce end-to-end tests earlier.** The registration flows have several states; a handful of Playwright smoke tests would have caught regressions faster than manual clicking.
+- **Move assets to a CDN with image optimisation from the start.** Event pages are image-heavy.
+
+## Why it matters for DevOps
+
+Working on the product side sharpened how I think about delivery: a pipeline is only useful if it helps ship something like this faster and more safely. That is why every project after this one — the [CI/CD pipeline](/blog/building-a-ci-cd-pipeline-that-gates-on-security), the Terraform modules and the observability lab — starts from the question: *what does the team need to ship this confidently on a Friday afternoon?*
+
+You can see the live site at [celebrate-naija.com.ng](https://celebrate-naija.com.ng).

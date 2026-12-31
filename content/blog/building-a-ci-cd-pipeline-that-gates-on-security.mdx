@@ -1,0 +1,108 @@
+Most CI/CD tutorials end the same way: a workflow file that builds an image and pushes it somewhere. That is a good start — but a pipeline that ships *any* build is not the same as a pipeline that ships *safe* builds.
+
+**ShipGate** is the project I built to close that gap. It pairs a small TypeScript API with a GitHub Actions workflow where every stage is a gate: if tests fail, a high-severity vulnerability appears, or the published image refuses to start, the release stops.
+
+## The pipeline at a glance
+
+| Stage | What it proves | Tool |
+| --- | --- | --- |
+| Lint & type-check | The code is clean and type-safe | ESLint, `tsc` |
+| Test | Behaviour still works | Node test runner |
+| Build | The image builds reproducibly | Docker (multi-stage) |
+| Scan | The image has no known high/critical CVEs | Trivy |
+| Push | The image is stored and traceable | GHCR + commit SHA tag |
+| Deploy | The published image actually boots | Docker + health check |
+
+Each stage lives in its own job with `needs:` wiring, so a failure in one job stops everything downstream.
+
+## A small, production-minded image
+
+The application is deliberately boring: a TypeScript HTTP server with `/health`, `/ready` and `/api/status` endpoints, structured logs and graceful shutdown. The interesting part is how it is packaged.
+
+```dockerfile
+# syntax=docker/dockerfile:1
+FROM node:22-alpine AS deps
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+
+FROM node:22-alpine AS build
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+RUN npm run build && npm prune --omit=dev
+
+FROM node:22-alpine AS runtime
+ENV NODE_ENV=production
+ENV PORT=3000
+WORKDIR /app
+COPY package*.json ./
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+USER node
+EXPOSE 3000
+HEALTHCHECK --interval=15s --timeout=3s --start-period=5s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+CMD ["node", "dist/server.js"]
+```
+
+Three details matter here:
+
+- **Dev dependencies never reach production** — the build stage compiles with the full dependency tree, then `npm prune --omit=dev` strips dev packages before the runtime stage copies `node_modules` across.
+- **The runtime runs as `node`, not root**, which limits the blast radius if the process is compromised.
+- **The runtime image contains only `dist/` and production modules** — no source, tests or tooling — plus a built-in `HEALTHCHECK` that calls `/health` from inside the container.
+
+## Gating on security with Trivy
+
+Building an image and scanning it afterwards is easy to forget. Instead, the `build` job exports the image as an artifact and the `scan` job runs as a required gate *before* anything is pushed:
+
+```yaml
+  scan:
+    name: Scan image with Trivy
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: shipgate-image
+          path: /tmp
+      - name: Load image into Docker
+        run: docker load -i /tmp/shipgate-image.tar
+      - name: Run Trivy (fails on CRITICAL/HIGH fixable findings)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: shipgate:scan
+          format: sarif
+          output: trivy-results.sarif
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+          ignore-unfixed: true
+      - name: Upload Trivy results to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: trivy-results.sarif
+```
+
+Two choices make this practical rather than annoying:
+
+1. **`exit-code: "1"`** turns the scan into a real gate for `CRITICAL` and `HIGH` findings.
+2. **`ignore-unfixed: true`** avoids blocking the pipeline on vulnerabilities that have no patch yet. You still see them in the Security tab, but the team is not stuck.
+
+## Traceable images and a deploy check
+
+On pushes to `main`, the workflow logs in to GitHub Container Registry with the built-in `GITHUB_TOKEN` and publishes the image tagged with the commit SHA. Pull requests build the image and scan it, but never push.
+
+That gives every release a direct line back to a commit. The final `deploy` job then pulls the *published* image — not the one from a previous job — starts it with the production environment variables, waits for `/health` to return `200`, hits `/api/status` and shuts it down. If the container crashes on boot, the pipeline goes red after the push, which is exactly when you want to know.
+
+## Lessons learned
+
+- **Scan before push.** Scanning after publishing means vulnerable images are already in your registry.
+- **Pin action versions.** Tags like `trivy-action@0.28.0` are much safer than floating branches.
+- **Test the artifact you ship.** The deploy smoke test runs the same image tag that a server would pull.
+- **Keep jobs small and obvious.** Separate `needs:` jobs are slower than one giant script, but failures are instantly readable and easy to re-run.
+
+The full workflow, Dockerfile and API live in the [ci-cd-pipeline repository](https://github.com/VeilInsipred/ci-cd-pipeline).
