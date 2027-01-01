@@ -96,7 +96,7 @@ export default function ResumePage() {
                 </a>
                 <span className="text-slate-300">|</span>
                 <a href={siteConfig.siteUrl} className="text-teal-700 underline decoration-teal-700/30 underline-offset-2">
-                  duke-portfolio.vercel.app
+                  {siteConfig.siteUrl.replace(/^https?:\/\//, "")}
                 </a>
               </div>
             </div>
@@ -239,7 +239,7 @@ export default function ResumePage() {
           <footer className="mt-4 flex items-center justify-between border-t border-slate-200 pt-2 text-[0.7rem] text-slate-400">
             <span>References and project repositories available on request.</span>
             <Link href="/" className="inline-flex items-center gap-1 text-teal-700">
-              duke-portfolio.vercel.app
+              {siteConfig.siteUrl.replace(/^https?:\/\//, "")}
               <ArrowUpRight className="h-3 w-3" />
             </Link>
           </footer>

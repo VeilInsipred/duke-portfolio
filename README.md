@@ -2,8 +2,8 @@
 
 Personal portfolio for **Duke Fredrick Attah**, a DevOps Engineer and Software Developer in Lagos, Nigeria. A dark, glassmorphic single-page site with an interactive 3D hero, project case studies, a Markdown/MDX blog, a printable resume and a working contact form.
 
-- **Live site:** <https://duke-portfolio.vercel.app> (set `NEXT_PUBLIC_SITE_URL` if you attach a custom domain)
-- **Resume:** [`/resume`](https://duke-portfolio.vercel.app/resume) · [PDF download](https://duke-portfolio.vercel.app/resume/Duke-Fredrick-Attah-Resume.pdf)
+- **Live site:** <https://dukeattah.vercel.app> (set `NEXT_PUBLIC_SITE_URL` if you attach a custom domain)
+- **Resume:** [`/resume`](https://dukeattah.vercel.app/resume) · [PDF download](https://dukeattah.vercel.app/resume/Duke-Fredrick-Attah-Resume.pdf)
 - **GitHub:** [@VeilInsipred](https://github.com/VeilInsipred)
 - **LinkedIn:** [duke-attah](https://www.linkedin.com/in/duke-attah-56b34635a/)
 
@@ -69,7 +69,7 @@ Copy `.env.example` to `.env.local` and fill in as needed. Both variables are op
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `NEXT_PUBLIC_WEB3FORMS_KEY` | Recommended for the contact form | Access key from [web3forms.com](https://web3forms.com) (sent to your email). Without it, the contact form shows a notice and falls back to opening the visitor's mail client addressed to `dukechris69@gmail.com`. |
-| `NEXT_PUBLIC_SITE_URL` | Recommended on Vercel | Public origin used for canonical URLs, Open Graph metadata, JSON-LD and `sitemap.xml`. Defaults to `https://duke-portfolio.vercel.app`. |
+| `NEXT_PUBLIC_SITE_URL` | Recommended on Vercel | Public origin used for canonical URLs, Open Graph metadata, JSON-LD and `sitemap.xml`. Defaults to `https://dukeattah.vercel.app`. |
 
 Add both variables in **Vercel → Project → Settings → Environment Variables** for Production, Preview and Development, then redeploy. Because they are `NEXT_PUBLIC_*`, they are read at build time.
 
@@ -158,6 +158,9 @@ AWS and LinkedIn are not in Simple Icons anymore, so their paths are maintained 
 ## Deployment (Vercel)
 
 The repo is a standard Next.js app, so Vercel needs almost no configuration:
+
+- **Production:** <https://dukeattah.vercel.app> (project `duke-portfolio`, connected to this repo).
+- The legacy GitHub Pages URL (<https://veilinsipred.github.io/duke-portfolio/>) is a static redirect via the root `index.html` and `.nojekyll` files.
 
 1. Import `VeilInsipred/duke-portfolio` in Vercel (Framework Preset: **Next.js**; Build Command `npm run build`; Output: `.next`).
 2. Add `NEXT_PUBLIC_WEB3FORMS_KEY` and `NEXT_PUBLIC_SITE_URL` under **Settings → Environment Variables**.

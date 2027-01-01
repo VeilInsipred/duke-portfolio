@@ -16,7 +16,7 @@ export const siteConfig = {
   linkedin: "https://www.linkedin.com/in/duke-attah-56b34635a/",
   siteUrl:
     process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ??
-    "https://duke-portfolio.vercel.app",
+    "https://dukeattah.vercel.app",
   resumePage: "/resume",
   resumePdf: "/resume/Duke-Fredrick-Attah-Resume.pdf",
   headline: "I build pipelines that ship, and cloud systems that stay up.",
