@@ -1,8 +1,10 @@
+export type ServiceTone = "peach" | "lilac" | "blue" | "teal";
+
 export type Service = {
   title: string;
   description: string;
-  accent: string;
-  icon: "pipeline" | "cloud" | "containers" | "observability" | "terminal" | "ai";
+  tone: ServiceTone;
+  icon: "pipeline" | "cloud" | "containers" | "observability";
   tags: string[];
 };
 
@@ -10,49 +12,33 @@ export const services: Service[] = [
   {
     title: "CI/CD Automation",
     description:
-      "Delivery pipelines that lint, test, build, scan and ship on every push — with quality and security gates that block bad releases.",
-    accent: "#5eead4",
+      "Pipelines that lint, test, build, scan and ship on every push — with quality and security gates that stop bad releases.",
+    tone: "peach",
     icon: "pipeline",
-    tags: ["GitHub Actions", "Jenkins", "Git"],
+    tags: ["GitHub Actions", "Jenkins", "Git", "Trivy"],
   },
   {
-    title: "Cloud Infrastructure on AWS",
+    title: "Cloud & Infrastructure as Code",
     description:
-      "Networking, compute, storage, IAM and monitoring designed as code, so environments are reproducible and reviewed like software.",
-    accent: "#ff9900",
+      "AWS architecture, networking and Linux automation codified in Terraform, so every environment is reproducible and reviewed like software.",
+    tone: "lilac",
     icon: "cloud",
-    tags: ["AWS", "Terraform", "LocalStack"],
+    tags: ["AWS", "Terraform", "Linux", "Bash", "Python"],
   },
   {
     title: "Containers & Kubernetes",
     description:
-      "Small, secure images and repeatable Kubernetes deployments — from multi-stage Dockerfiles to Helm releases and rollout strategies.",
-    accent: "#60a5fa",
+      "Small, secure Docker images and repeatable Kubernetes rollouts — from multi-stage builds to Helm releases and rollout strategies.",
+    tone: "blue",
     icon: "containers",
-    tags: ["Docker", "Kubernetes", "Helm"],
+    tags: ["Docker", "Kubernetes", "Helm", "kind"],
   },
   {
-    title: "Observability & Monitoring",
+    title: "Observability & AI",
     description:
-      "Metrics, dashboards and alerts that tell you what is broken before your users do — with SLO-minded thresholds and runbooks.",
-    accent: "#f472b6",
+      "Prometheus metrics, Grafana dashboards and alerts that surface issues before users do — plus NVIDIA-certified RAG and LLM engineering.",
+    tone: "teal",
     icon: "observability",
-    tags: ["Prometheus", "Grafana", "Alerting"],
-  },
-  {
-    title: "Linux & Scripting",
-    description:
-      "Automation for the everyday: backups, health checks, log triage and host reporting written in clean Bash and Python and covered by tests.",
-    accent: "#a78bfa",
-    icon: "terminal",
-    tags: ["Linux", "Bash", "Python"],
-  },
-  {
-    title: "AI & RAG Engineering",
-    description:
-      "Retrieval-augmented generation and LLM applications, NVIDIA certified — connecting your own data to models in useful, grounded ways.",
-    accent: "#84cc16",
-    icon: "ai",
-    tags: ["RAG", "LLMs", "NVIDIA Certified"],
+    tags: ["Prometheus", "Grafana", "Alerting", "RAG", "LLMs"],
   },
 ];

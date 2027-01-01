@@ -5,6 +5,7 @@ export type ProjectPreview = "web" | "pipeline" | "terraform" | "observability" 
 export type Project = {
   slug: string;
   title: string;
+  short: string;
   category: string;
   year: string;
   status: string;
@@ -28,12 +29,13 @@ export type Project = {
 export const projects: Project[] = [
   {
     slug: "celebrate-naija",
-    title: "Celebrate Naija — Event Platform",
+    title: "Celebrate Naija",
+    short: "Event Platform · Web",
     category: "Event Platform · Web",
     year: "2026",
     status: "Live",
     featured: true,
-    accent: "#34d399",
+    accent: "#1e9e7c",
     summary:
       "Official Nigerian Independence celebration platform with vendor registration, media accreditation, a donor wall, live stream and an interactive 3D hero.",
     role: "Freelance Developer — design & build",
@@ -74,12 +76,13 @@ export const projects: Project[] = [
   },
   {
     slug: "ci-cd-pipeline",
-    title: "ShipGate — CI/CD Pipeline",
+    title: "ShipGate CI/CD Pipeline",
+    short: "CI/CD · GitHub Actions",
     category: "CI/CD · Docker · GitHub Actions",
     year: "2026",
     status: "Open Source",
     featured: true,
-    accent: "#5eead4",
+    accent: "#0f8f8a",
     summary:
       "A containerized TypeScript API with a security-gated GitHub Actions pipeline: lint, test, build, scan, push to GHCR and a deploy smoke test.",
     role: "Design & build",
@@ -116,12 +119,13 @@ export const projects: Project[] = [
   },
   {
     slug: "terraform-aws-localstack",
-    title: "AWS Infrastructure as Code with Terraform",
+    title: "Terraform on AWS",
+    short: "IaC · AWS · LocalStack",
     category: "IaC · AWS · LocalStack",
     year: "2026",
     status: "Open Source",
     featured: true,
-    accent: "#a78bfa",
+    accent: "#6d5be6",
     summary:
       "Reusable Terraform modules for VPC, EC2, S3, IAM and CloudWatch, tested end-to-end against LocalStack — zero AWS bill.",
     role: "Design & build",
@@ -159,11 +163,12 @@ export const projects: Project[] = [
   {
     slug: "k8s-observability-lab",
     title: "Kubernetes Observability Lab",
+    short: "Kubernetes · Observability",
     category: "Kubernetes · Prometheus · Grafana",
     year: "2026",
     status: "Open Source",
     featured: false,
-    accent: "#f472b6",
+    accent: "#c93b7d",
     summary:
       "A kind cluster running a demo app with the kube-prometheus-stack: provisioned Grafana dashboards, Prometheus alert rules and one-command bring-up.",
     role: "Design & build",
@@ -201,11 +206,12 @@ export const projects: Project[] = [
   {
     slug: "linux-ops-toolkit",
     title: "Linux Ops Toolkit",
+    short: "Linux · Automation",
     category: "Linux · Bash · Python",
     year: "2026",
     status: "Open Source",
     featured: false,
-    accent: "#facc15",
+    accent: "#b9781a",
     summary:
       "Practical CLI scripts that automate everyday sysadmin chores — backup rotation, disk and service health checks and a host report — with a full test suite.",
     role: "Design & build",

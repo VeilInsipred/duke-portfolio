@@ -29,6 +29,21 @@ export const toolStrip: { slug: LogoSlug; name: string }[] = [
   { slug: "typescript", name: "TypeScript" },
 ];
 
+export const primaryTools: { slug: LogoSlug; name: string }[] = [
+  { slug: "aws", name: "AWS" },
+  { slug: "docker", name: "Docker" },
+  { slug: "kubernetes", name: "Kubernetes" },
+  { slug: "terraform", name: "Terraform" },
+  { slug: "githubactions", name: "GitHub Actions" },
+  { slug: "prometheus", name: "Prometheus" },
+  { slug: "grafana", name: "Grafana" },
+  { slug: "linux", name: "Linux" },
+];
+
+export const secondaryTools = toolStrip.filter(
+  (tool) => !primaryTools.some((primary) => primary.slug === tool.slug),
+);
+
 export const skillGroups: SkillGroup[] = [
   {
     title: "Cloud",

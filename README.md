@@ -1,6 +1,6 @@
 # Duke Fredrick Attah — DevOps Portfolio
 
-Personal portfolio for **Duke Fredrick Attah**, a DevOps Engineer and Software Developer in Lagos, Nigeria. A dark, glassmorphic single-page site with an interactive 3D hero, project case studies, a Markdown/MDX blog, a printable resume and a working contact form.
+Personal portfolio for **Duke Fredrick Attah**, a DevOps Engineer and Software Developer in Lagos, Nigeria. A light, pearlescent liquid-glass single-page site with a cutout portrait hero, project case studies, a Markdown/MDX blog, a printable resume and a working contact form.
 
 - **Live site:** <https://dukeattah.vercel.app> (set `NEXT_PUBLIC_SITE_URL` if you attach a custom domain)
 - **Resume:** [`/resume`](https://dukeattah.vercel.app/resume) · [PDF download](https://dukeattah.vercel.app/resume/Duke-Fredrick-Attah-Resume.pdf)
@@ -9,10 +9,10 @@ Personal portfolio for **Duke Fredrick Attah**, a DevOps Engineer and Software D
 
 ## Features
 
-- **Dark glass design system** — pill navigation, translucent cards, soft mint/indigo accents, responsive from 360 px up.
-- **3D hero** — React Three Fiber scene with opaque floating DevOps logo cards, particles, wireframe shapes and mouse parallax. The scene is lazy-loaded, pauses when scrolled out of view, and is replaced by a light CSS backdrop on phones and for visitors who prefer reduced motion.
-- **Hero stat cards** — floating glass cards for years of experience, AWS Student Builder Group technical lead role and NVIDIA certification, anchored around a framed portrait.
-- **Sections** — about with key stats, services, skills, featured projects, a five-step working process, experience timeline with certifications and community.
+- **Pearl liquid-glass design system** — frosted white panels on a pale pearl-lilac backdrop, pill navigation with scrollspy, pastel icon tiles, violet/indigo accents and iridescent orb decorations, responsive from 360 px up.
+- **Cutout hero** — a background-removed portrait (Real-ESRGAN upscaled, `rembg` matte) framed in an organic glass blob with floating glass cards for years of experience, release velocity and a sparkle badge, plus a trusted-by logo row.
+- **Sections** — about with key stats, services, technologies, featured projects, a five-step working process, credentials & community, and a split contact panel with an iridescent glass orb.
+- **Glass subpages** — projects index and case studies, blog index and posts, resume and custom 404 all share the same light glass panels and tokens.
 - **Project case studies** — five projects with dedicated pages at `/projects/[slug]`: problem, approach, outcomes, stack and links. Four link to real open-source repositories; one is the live Celebrate Naija platform.
 - **Blog** — five MDX posts with styled code blocks, GFM tables, reading time, tags and related-post cards, built from `content/blog/*.mdx`.
 - **Resume** — a compact two-page resume at `/resume` plus a generated PDF served from `public/resume/`, with a print stylesheet for re-exporting.
@@ -26,7 +26,6 @@ Personal portfolio for **Duke Fredrick Attah**, a DevOps Engineer and Software D
 | --- | --- |
 | Framework | Next.js 16 (App Router, Turbopack) |
 | UI | React 19, Tailwind CSS 4, hand-written CSS design system in `app/globals.css` |
-| 3D | Three.js, `@react-three/fiber`, `@react-three/drei` |
 | Motion | Framer Motion (`Reveal` scroll animations, hero entrance, floating cards) |
 | Content | MDX via `@next/mdx` + `remark-gfm`, typed data modules in `lib/content/` |
 | Icons | [Simple Icons](https://simpleicons.org/) paths generated at dev time + custom AWS/LinkedIn paths |
@@ -78,11 +77,11 @@ Add both variables in **Vercel → Project → Settings → Environment Variable
 | What | Where |
 | --- | --- |
 | Name, role, bio, email, phone, WhatsApp, social links, navigation, SEO title | `lib/siteConfig.ts` |
-| Hero copy, floating cards, core stack chips | `components/Hero.tsx` |
+| Hero copy, cutout portrait, floating cards, trusted logos | `components/Hero.tsx` |
 | About copy and stats | `components/About.tsx` |
 | Services and process steps | `lib/content/services.ts`, `components/Process.tsx` |
-| Skills groups | `lib/content/skills.ts` |
-| Experience timeline, certifications and community | `lib/content/experience.ts` |
+| Tool tiles and secondary toolkit chips | `lib/content/skills.ts` |
+| Credentials, certifications, education and about stats | `lib/content/experience.ts` |
 | Projects (overview, problem, approach, highlights, stack, repo/live URLs) | `lib/content/projects.ts` |
 | Project preview mockups (CSS-drawn) | `components/ProjectVisual.tsx` |
 | Blog metadata and ordering | `lib/content/posts.ts` |
@@ -139,16 +138,18 @@ AWS and LinkedIn are not in Simple Icons anymore, so their paths are maintained 
 │   ├── not-found.tsx
 │   └── globals.css             # design system, animations, print CSS
 ├── components/
-│   ├── Hero.tsx, HeroBackground.tsx, three/LogoField.tsx
-│   ├── Nav.tsx, Footer.tsx, Contact.tsx, Resume*/PrintButton
-│   ├── projects/, blog/, home sections, Reveal, LogoIcon
+│   ├── Hero.tsx, Nav.tsx, About.tsx, Services.tsx, Skills.tsx
+│   ├── ProjectsShowcase.tsx, ProjectCard.tsx, ProjectVisual.tsx
+│   ├── Process.tsx, ExperienceSection.tsx, Contact.tsx, Footer.tsx
+│   └── SectionHeader.tsx, Reveal.tsx, LogoIcon.tsx, PrintButton.tsx
 ├── content/blog/*.mdx          # five MDX posts
 ├── lib/
 │   ├── siteConfig.ts
 │   ├── logos.ts                # generated icon paths
 │   └── content/                # typed content: projects, posts, experience, services, skills
 ├── public/
-│   ├── duke.jpg                # portrait
+│   ├── duke-cutout.png         # transparent hero portrait (800×800)
+│   ├── duke.jpg                # square portrait (800×800, used by the résumé)
 │   └── resume/Duke-Fredrick-Attah-Resume.pdf
 ├── scripts/generate-logos.mjs
 ├── next.config.ts, mdx-components.tsx, tsconfig.json, eslint.config.mjs

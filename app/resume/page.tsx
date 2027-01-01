@@ -52,7 +52,10 @@ export default function ResumePage() {
     <div className="resume-page">
       <div className="container-x">
         <div className="no-print mx-auto mb-6 flex max-w-[210mm] flex-wrap items-center justify-between gap-3">
-          <Link href="/" className="link-arrow !text-[var(--muted)] hover:!text-mint">
+          <Link
+            href="/"
+            className="link-arrow !text-[var(--muted)] hover:!text-[var(--violet-deep)]"
+          >
             <ArrowLeft className="h-4 w-4" />
             Back to portfolio
           </Link>

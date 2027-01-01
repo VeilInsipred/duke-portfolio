@@ -141,9 +141,14 @@ export const education: Education = {
     "Cloud & DevOps Lead, Inventors Community · Technical Lead, AWS Student Builder Group",
 };
 
-export const aboutStats = [
-  { value: "1.5+", label: "Years Experience" },
-  { value: "2", label: "Leadership Roles" },
-  { value: "2", label: "Remote Gigs" },
-  { value: "1", label: "NVIDIA Certification" },
+export type AboutStat = {
+  value: string;
+  label: string;
+  icon: "experience" | "projects" | "tools";
+};
+
+export const aboutStats: AboutStat[] = [
+  { value: "1.5+", label: "Years of Experience", icon: "experience" },
+  { value: "5+", label: "Projects Shipped", icon: "projects" },
+  { value: "20+", label: "Tools & Technologies", icon: "tools" },
 ];

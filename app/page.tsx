@@ -5,7 +5,6 @@ import Skills from "@/components/Skills";
 import ProjectsShowcase from "@/components/ProjectsShowcase";
 import Process from "@/components/Process";
 import ExperienceSection from "@/components/ExperienceSection";
-import BlogPreview from "@/components/BlogPreview";
 import Contact from "@/components/Contact";
 
 export default function HomePage() {
@@ -18,7 +17,6 @@ export default function HomePage() {
       <ProjectsShowcase />
       <Process />
       <ExperienceSection />
-      <BlogPreview />
       <Contact />
     </>
   );

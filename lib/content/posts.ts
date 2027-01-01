@@ -18,7 +18,7 @@ export const posts: PostMeta[] = [
     date: "2026-12-18",
     readingTime: "7 min read",
     tags: ["CI/CD", "GitHub Actions", "Docker", "Security"],
-    accent: "#5eead4",
+    accent: "#0f8f8a",
     featured: true,
   },
   {
@@ -29,7 +29,7 @@ export const posts: PostMeta[] = [
     date: "2026-12-10",
     readingTime: "8 min read",
     tags: ["Terraform", "AWS", "LocalStack", "IaC"],
-    accent: "#a78bfa",
+    accent: "#6d5be6",
     featured: true,
   },
   {
@@ -40,7 +40,7 @@ export const posts: PostMeta[] = [
     date: "2026-12-04",
     readingTime: "9 min read",
     tags: ["Kubernetes", "Prometheus", "Grafana", "Observability"],
-    accent: "#f472b6",
+    accent: "#c93b7d",
     featured: true,
   },
   {
@@ -51,7 +51,7 @@ export const posts: PostMeta[] = [
     date: "2026-11-22",
     readingTime: "6 min read",
     tags: ["Next.js", "Three.js", "Supabase", "Case Study"],
-    accent: "#34d399",
+    accent: "#1e9e7c",
   },
   {
     slug: "linux-ops-scripts-people-can-trust",
@@ -61,7 +61,7 @@ export const posts: PostMeta[] = [
     date: "2026-11-15",
     readingTime: "5 min read",
     tags: ["Linux", "Bash", "Python", "Testing"],
-    accent: "#facc15",
+    accent: "#b9781a",
   },
 ];
 

@@ -2,23 +2,53 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { siteConfig } from "@/lib/siteConfig";
 
-const desktopLinks = siteConfig.nav.filter(
-  (item) => item.label !== "Home" && item.label !== "Contact",
-);
+const sectionIds = siteConfig.nav.map((item) => item.href.replace("/#", ""));
+
+const secondaryLinks = [
+  { label: "All Projects", href: "/projects" },
+  { label: "Blog", href: "/blog" },
+  { label: "Resume", href: "/resume" },
+];
 
 export default function Nav() {
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState("home");
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+      if (pathname !== "/") return;
+
+      const marker = window.scrollY + 190;
+      let current = sectionIds[0];
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const top = el.getBoundingClientRect().top + window.scrollY;
+        if (top <= marker) current = id;
+      }
+
+      const nearBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 80;
+      if (nearBottom) current = sectionIds[sectionIds.length - 1];
+      setActive(current);
+    };
+
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [pathname]);
 
   useEffect(() => {
     if (!open) return;
@@ -29,6 +59,9 @@ export default function Nav() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  const isActive = (href: string) =>
+    pathname === "/" && href === `/#${active}`;
+
   return (
     <header className="nav-shell no-print">
       <nav className="nav-pill" data-scrolled={scrolled} aria-label="Main navigation">
@@ -38,22 +71,26 @@ export default function Nav() {
             className="group flex items-center gap-2.5"
             onClick={() => setOpen(false)}
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-mint via-sky to-violet text-[1.05rem] font-extrabold text-[#03131a] shadow-[0_8px_24px_-8px_rgba(94,234,212,0.7)]">
-              D
-            </span>
+            <span className="logo-mark">D</span>
             <span className="leading-tight">
-              <span className="block text-[0.92rem] font-bold tracking-tight text-white">
-                Duke
+              <span className="block text-[0.95rem] font-extrabold tracking-tight text-[var(--text)]">
+                {siteConfig.shortName}
               </span>
-              <span className="block font-mono text-[0.58rem] tracking-[0.14em] text-[var(--muted)] uppercase">
-                DevOps Engineer
+              <span className="mt-0.5 block text-[0.62rem] font-medium tracking-[0.02em] text-[var(--muted)]">
+                {siteConfig.role}
               </span>
             </span>
           </Link>
 
           <div className="hidden items-center gap-0.5 lg:flex">
-            {desktopLinks.map((item) => (
-              <Link key={item.href} href={item.href} className="nav-link">
+            {siteConfig.nav.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="nav-link"
+                data-active={isActive(item.href)}
+                aria-current={isActive(item.href) ? "location" : undefined}
+              >
                 {item.label}
               </Link>
             ))}
@@ -62,7 +99,7 @@ export default function Nav() {
           <div className="flex items-center gap-2">
             <Link
               href="/#contact"
-              className="btn btn-primary hidden !px-4 !py-2.5 !text-[0.8rem] sm:inline-flex"
+              className="btn btn-ghost btn-sm hidden sm:inline-flex"
             >
               Let&apos;s Talk
               <ArrowUpRight className="h-4 w-4" />
@@ -73,7 +110,7 @@ export default function Nav() {
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? "Close menu" : "Open menu"}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white transition-colors hover:bg-white/10 lg:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/90 bg-white/70 text-[var(--text)] shadow-[var(--shadow-soft)] transition-colors hover:bg-white lg:hidden"
             >
               {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -81,19 +118,29 @@ export default function Nav() {
         </div>
 
         {open && (
-          <div
-            id="mobile-menu"
-            className="mx-2 mb-2 rounded-3xl border border-white/10 bg-[#070c13]/95 p-3 lg:hidden"
-          >
+          <div id="mobile-menu" className="mobile-menu mx-2 mb-2 p-3 lg:hidden">
             <div className="grid grid-cols-2 gap-1.5">
               {siteConfig.nav.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--muted-strong)] transition-colors hover:bg-white/5 hover:text-white"
+                  className="mobile-link"
+                  data-active={isActive(item.href)}
                 >
                   {item.label}
+                </Link>
+              ))}
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-1.5 border-t border-white/80 pt-2.5">
+              {secondaryLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setOpen(false)}
+                  className="chip transition-colors hover:bg-white hover:text-[var(--text)]"
+                >
+                  {link.label}
                 </Link>
               ))}
             </div>

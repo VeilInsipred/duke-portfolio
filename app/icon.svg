@@ -1,13 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#5eead4"/>
-      <stop offset="0.5" stop-color="#38bdf8"/>
-      <stop offset="1" stop-color="#a78bfa"/>
+    <linearGradient id="g" x1="20" y1="12" x2="46" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c7bdfb"/>
+      <stop offset="1" stop-color="#7c6cf6"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="16" fill="#07101a"/>
-  <rect x="3" y="3" width="58" height="58" rx="14" fill="none" stroke="url(#g)" stroke-width="2.5"/>
-  <path d="M20 18l10 14-10 14" fill="none" stroke="url(#g)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M36 46h12" fill="none" stroke="#5eead4" stroke-width="5" stroke-linecap="round"/>
+  <rect width="64" height="64" rx="16" fill="#15151d"/>
+  <rect x="3" y="3" width="58" height="58" rx="14" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M19 15h13.5C44.4 15 52 22.3 52 32s-7.6 17-19.5 17H19V15Zm8 7v20h5.5c6.4 0 10.8-4 10.8-10S38.9 22 32.5 22H27Z" fill="#ffffff"/>
+  <circle cx="48" cy="15" r="4" fill="url(#g)"/>
 </svg>

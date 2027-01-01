@@ -1,6 +1,6 @@
 export const siteConfig = {
   name: "Duke Fredrick Attah",
-  shortName: "Duke",
+  shortName: "Duke Attah",
   role: "DevOps Engineer",
   roleLong: "DevOps Engineer & Software Developer",
   location: "Lagos, Nigeria",
@@ -26,11 +26,9 @@ export const siteConfig = {
     { label: "Home", href: "/#home" },
     { label: "About", href: "/#about" },
     { label: "Services", href: "/#services" },
-    { label: "Skills", href: "/#skills" },
-    { label: "Projects", href: "/#projects" },
+    { label: "Work", href: "/#projects" },
     { label: "Process", href: "/#process" },
-    { label: "Experience", href: "/#experience" },
-    { label: "Blog", href: "/#blog" },
+    { label: "Credentials", href: "/#credentials" },
     { label: "Contact", href: "/#contact" },
   ],
 } as const;

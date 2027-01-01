@@ -14,7 +14,7 @@ type Step = {
   title: string;
   description: string;
   icon: LucideIcon;
-  accent: string;
+  tone: string;
 };
 
 const steps: Step[] = [
@@ -24,7 +24,7 @@ const steps: Step[] = [
     description:
       "Map the current systems, pain points and reliability goals before touching anything.",
     icon: Compass,
-    accent: "#5eead4",
+    tone: "tone-peach",
   },
   {
     number: "02",
@@ -32,7 +32,7 @@ const steps: Step[] = [
     description:
       "Design the cloud topology, networking and deployment strategy with security baked in.",
     icon: PenTool,
-    accent: "#60a5fa",
+    tone: "tone-lilac",
   },
   {
     number: "03",
@@ -40,7 +40,7 @@ const steps: Step[] = [
     description:
       "Codify infrastructure with Terraform and containerize workloads for consistency.",
     icon: GitBranch,
-    accent: "#a78bfa",
+    tone: "tone-blue",
   },
   {
     number: "04",
@@ -48,7 +48,7 @@ const steps: Step[] = [
     description:
       "Build CI/CD pipelines with test, security and quality gates — then deploy with confidence.",
     icon: Rocket,
-    accent: "#f472b6",
+    tone: "tone-rose",
   },
   {
     number: "05",
@@ -56,59 +56,31 @@ const steps: Step[] = [
     description:
       "Instrument metrics, logs and alerts, then improve reliability and cost with real data.",
     icon: LineChart,
-    accent: "#fbbf24",
+    tone: "tone-teal",
   },
 ];
 
 export default function Process() {
   return (
-    <section id="process" className="section-pad">
+    <section id="process" className="home-section">
       <div className="container-x">
-        <SectionHeader
-          eyebrow="My Process"
-          title={
-            <>
-              How I take an idea from{" "}
-              <span className="text-gradient">zero to reliable</span>
-            </>
-          }
-          sub="A repeatable delivery loop that keeps infrastructure predictable, deployments boring and incidents short."
-        />
+        <div className="glass panel-pad">
+          <SectionHeader eyebrow="My Process" title="How I Ship Reliable Systems" />
 
-        <div className="relative mt-10">
-          <div
-            className="pointer-events-none absolute top-[3.2rem] right-[8%] left-[8%] hidden h-px bg-gradient-to-r from-transparent via-white/15 to-transparent lg:block"
-            aria-hidden="true"
-          />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="process-grid">
             {steps.map((step, index) => {
               const Icon = step.icon;
               return (
-                <Reveal key={step.number} delay={index * 0.07} className="h-full">
-                  <div className="glass card-hover relative h-full p-5">
-                    <div className="flex items-center justify-between">
-                      <span
-                        className="flex h-11 w-11 items-center justify-center rounded-2xl border"
-                        style={{
-                          background: `${step.accent}16`,
-                          borderColor: `${step.accent}40`,
-                        }}
-                      >
-                        <Icon className="h-5 w-5" style={{ color: step.accent }} />
+                <Reveal key={step.number} delay={index * 0.06} className="h-full">
+                  <div className="process-card h-full">
+                    <div className="flex items-center gap-2.5">
+                      <span className={`pastel-tile pastel-tile-sm ${step.tone}`}>
+                        <Icon />
                       </span>
-                      <span
-                        className="font-mono text-[1.45rem] font-semibold tracking-tight opacity-60"
-                        style={{ color: step.accent }}
-                      >
-                        {step.number}
-                      </span>
+                      <span className="process-num">{step.number}</span>
                     </div>
-                    <h3 className="mt-5 text-[1rem] font-bold tracking-tight text-white">
-                      {step.title}
-                    </h3>
-                    <p className="mt-2 text-[0.86rem] leading-relaxed text-[var(--muted)]">
-                      {step.description}
-                    </p>
+                    <h3 className="process-title">{step.title}</h3>
+                    <p className="process-desc">{step.description}</p>
                   </div>
                 </Reveal>
               );

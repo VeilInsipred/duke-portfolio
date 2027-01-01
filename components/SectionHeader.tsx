@@ -27,13 +27,13 @@ export default function SectionHeader({
             : "flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"
         }
       >
-        <div className={align === "center" ? "max-w-2xl" : "max-w-2xl"}>
+        <div className="max-w-2xl">
           <span className="eyebrow">{eyebrow}</span>
-          <h2 className="section-title mt-4">{title}</h2>
+          <h2 className="section-title mt-3">{title}</h2>
           {sub ? <p className="section-sub mt-4">{sub}</p> : null}
         </div>
         {action ? (
-          <Link href={action.href} className="link-arrow shrink-0">
+          <Link href={action.href} className="btn btn-ghost btn-sm shrink-0">
             {action.label}
             <ArrowUpRight className="h-4 w-4" />
           </Link>
