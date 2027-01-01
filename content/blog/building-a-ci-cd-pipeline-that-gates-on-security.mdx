@@ -36,6 +36,9 @@ FROM node:22-alpine AS runtime
 ENV NODE_ENV=production
 ENV PORT=3000
 WORKDIR /app
+RUN apk upgrade --no-cache && \
+    rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack && \
+    rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 COPY package*.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
@@ -50,7 +53,7 @@ Three details matter here:
 
 - **Dev dependencies never reach production** — the build stage compiles with the full dependency tree, then `npm prune --omit=dev` strips dev packages before the runtime stage copies `node_modules` across.
 - **The runtime runs as `node`, not root**, which limits the blast radius if the process is compromised.
-- **The runtime image contains only `dist/` and production modules** — no source, tests or tooling — plus a built-in `HEALTHCHECK` that calls `/health` from inside the container.
+- **The runtime image contains only `dist/` and production modules** — no source, tests or tooling. `npm`, `npx` and `corepack` are deleted from the runtime stage and Alpine packages are upgraded at build time, so Trivy scans a much smaller surface: Node, the base OS and the app. A built-in `HEALTHCHECK` calls `/health` from inside the container.
 
 ## Gating on security with Trivy
 
@@ -65,14 +68,14 @@ Building an image and scanning it afterwards is easy to forget. Instead, the `bu
       contents: read
       security-events: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: shipgate-image
           path: /tmp
       - name: Load image into Docker
         run: docker load -i /tmp/shipgate-image.tar
       - name: Run Trivy (fails on CRITICAL/HIGH fixable findings)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: shipgate:scan
           format: sarif
@@ -81,7 +84,7 @@ Building an image and scanning it afterwards is easy to forget. Instead, the `bu
           exit-code: "1"
           ignore-unfixed: true
       - name: Upload Trivy results to GitHub Security tab
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         if: always()
         with:
           sarif_file: trivy-results.sarif
@@ -101,7 +104,7 @@ That gives every release a direct line back to a commit. The final `deploy` job 
 ## Lessons learned
 
 - **Scan before push.** Scanning after publishing means vulnerable images are already in your registry.
-- **Pin action versions.** Tags like `trivy-action@0.28.0` are much safer than floating branches.
+- **Pin action versions.** Tags like `trivy-action@v0.36.0` are much safer than floating branches.
 - **Test the artifact you ship.** The deploy smoke test runs the same image tag that a server would pull.
 - **Keep jobs small and obvious.** Separate `needs:` jobs are slower than one giant script, but failures are instantly readable and easy to re-run.
 

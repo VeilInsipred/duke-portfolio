@@ -86,14 +86,16 @@ jobs:
         env:
           SERVICES: s3,ec2,iam,logs,cloudwatch,sts
     steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: "1.9.8"
       - run: terraform fmt -check -recursive -diff
       - run: terraform init -backend=false
       - run: terraform validate
-      - uses: terraform-linters/setup-tflint@v4
+      - uses: terraform-linters/setup-tflint@v6
+        with:
+          tflint_version: "v0.66.0"
       - run: tflint --recursive
       - name: Wait for LocalStack
         run: |

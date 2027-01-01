@@ -137,9 +137,9 @@ export default function Hero() {
                 aria-hidden="true"
               />
 
-              <div className="relative z-[1] flex items-center gap-2">
-                <span className="pulse-dot" />
-                <span className="font-mono text-[0.64rem] tracking-[0.12em] text-[var(--muted-strong)] uppercase">
+              <div className="relative z-[1] flex items-center gap-2 pr-36 xl:pr-0">
+                <span className="pulse-dot shrink-0" />
+                <span className="font-mono text-[0.64rem] leading-snug tracking-[0.12em] text-[var(--muted-strong)] uppercase">
                   {siteConfig.availability}
                 </span>
               </div>
